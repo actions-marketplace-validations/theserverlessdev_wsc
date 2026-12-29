@@ -26,7 +26,8 @@ jobs:
 | `files` | `**/*.md` | Glob pattern for files to check |
 | `config` | _(none)_ | Path to `.wscrc.json` config file |
 | `max-warnings` | `-1` (unlimited) | Maximum warnings before failing |
-| `only-changed` | `false` | Only check files changed in this PR |
+| `only-changed` | `false` | On a pull request, check changed files that match `files`. If none match, skip the check. Other events check `files`. |
+| `exclude` | _(none)_ | Glob patterns to skip. Separate with a comma or a new line. Adds to config `ignore`. |
 
 ### Outputs
 
@@ -55,6 +56,8 @@ jobs:
           max-warnings: "10"
 ```
 
+On a pull request, `only-changed: true` checks changed files that match `files`. If none match, the action logs a message, exits 0, and sets `total-issues` to 0. On push and other events, it checks `files`.
+
 ### With Custom Config
 
 ```yaml
@@ -63,5 +66,21 @@ jobs:
     files: "docs/**/*.md"
     config: ".wscrc.json"
 ```
+
+### Exclude files
+
+Use `exclude` to skip files without needing a `.wscrc.json`. Patterns are relative to the repository root. They add to the config `ignore` list and do not replace it.
+
+```yaml
+- uses: theserverlessdev/wsc@v1
+  with:
+    files: "content/*.md"
+    exclude: |
+      content/00.front-matter.md
+      content/07.contributions.md
+      content/90.back-matter.md
+```
+
+A comma-separated list is valid: `exclude: "CHANGELOG.md,vendor/**"`.
 
 Issues appear as inline annotations on the pull request's "Files changed" tab using GitHub's `::warning` format.

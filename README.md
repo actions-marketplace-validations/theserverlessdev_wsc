@@ -4,7 +4,9 @@
 [![npm](https://img.shields.io/npm/v/wsc-mcp)](https://www.npmjs.com/package/wsc-mcp)
 [![smithery badge](https://smithery.ai/badge/theserverlessdev/wsc)](https://smithery.ai/servers/theserverlessdev/wsc)
 [![wsc MCP server](https://glama.ai/mcp/servers/theserverlessdev/wsc/badges/score.svg)](https://glama.ai/mcp/servers/theserverlessdev/wsc)
+[![M8ven Score](https://m8ven.ai/badge/mcp/theserverlessdev-wsc-lk7nsr?v=4f1a6e26d86fe4e3d5efdae72f1d1471)](https://m8ven.ai/mcp/theserverlessdev-wsc-lk7nsr?s=readme)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 
 A prose linter and AI-slop detector. WSC finds **AI tells** — words, phrases, and sentence structures overrepresented in AI-generated text, each flag backed by a published corpus study. It also catches classic writing issues: **weasel words**, **passive voice**, **duplicate words**, **long sentences**, **nominalizations**, **hedging**, and **filler adverbs**. Available as a web editor, HTTP API, MCP server, CLI, and GitHub Action.
 
@@ -54,6 +56,7 @@ Create a `.wscrc.json` to customize detectors. All tools (API, MCP, CLI) support
 ```json
 {
   "$schema": "https://wsc.theserverless.dev/schema.json",
+  "ignore": ["CHANGELOG.md", "docs/vendor/**"],
   "detectors": {
     "weaselWords": {
       "enabled": true,
@@ -67,6 +70,8 @@ Create a `.wscrc.json` to customize detectors. All tools (API, MCP, CLI) support
 ```
 
 Every field is optional. Missing fields use defaults. JSON Schema provides autocompletion in VS Code.
+
+`ignore` is an array of glob patterns relative to the working directory. The GitHub Action uses the repository root. The CLI adds these patterns to its built-in `**/node_modules/**` and `**/.git/**` skips, together with the Action `exclude` input and the CLI `--ignore` flag.
 
 ---
 
@@ -218,6 +223,9 @@ See the [`wsc-lint` README](cli/README.md) for full documentation.
   with:
     files: '**/*.md'
     max-warnings: 20
+    exclude: |
+      CHANGELOG.md
+      vendor/**
 ```
 
 | Input | Default | Description |
@@ -225,7 +233,8 @@ See the [`wsc-lint` README](cli/README.md) for full documentation.
 | `files` | `**/*.md` | Glob pattern for files to check |
 | `config` | — | Path to `.wscrc.json` config file |
 | `max-warnings` | unlimited | Max warnings before failing |
-| `only-changed` | `false` | Only check files changed in this PR |
+| `only-changed` | `false` | On a pull request, check changed files that match `files`. If none match, skip the check. Other events check `files`. |
+| `exclude` | — | Glob patterns to skip. Separate with a comma or a new line. Adds to config `ignore`. |
 
 ---
 
